@@ -1,5 +1,7 @@
 # My website
 
+Live at **https://sameekshac8.github.io**. To post writing, see [HOW-TO-POST.md](HOW-TO-POST.md).
+
 Built with [Astro](https://astro.build) and TypeScript.
 
 ## Run it
@@ -14,7 +16,7 @@ npm run build    # the finished site goes in dist/
 
 | To change | Edit |
 |---|---|
-| Quote, song, artwork on the home page | `src/data/home.ts` |
+| Quote and song on the home page | `src/data/home.ts` |
 | The web on the home page | `src/data/web.ts` (nodes and links) |
 | Projects list | `src/data/projects.ts` |
 | A piece of writing | add a `.md` file to `src/content/writing/` |
