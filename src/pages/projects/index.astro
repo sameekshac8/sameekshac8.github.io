@@ -1,0 +1,44 @@
+---
+import Base from '../../layouts/Base.astro';
+import { projects } from '../../data/projects';
+
+const live = projects.filter((p) => !p.draft);
+const isOutside = (href: string) => href.startsWith('http');
+---
+<Base title="Projects" description="Things I've built and am building.">
+  <p class="eyebrow">Projects</p>
+  <h1>Things I've built</h1>
+  <p class="muted">A running list. Newest first.</p>
+
+  <ul class="entry-list">
+    {live.map((p) => (
+      <li class="entry">
+        <div class="meta">
+          {p.year} · {p.context}
+          {p.status && <span class="status">{p.status}</span>}
+        </div>
+        <h3>
+          {p.href
+            ? <a href={p.href} rel={isOutside(p.href) ? 'noopener' : undefined}>{p.title}</a>
+            : p.title}
+        </h3>
+        <p>{p.summary}</p>
+        <div class="tags">
+          {p.tags.map((t) => <span class="tag">{t}</span>)}
+          {p.code && <a class="tag code" href={p.code}>source code ↗</a>}
+        </div>
+      </li>
+    ))}
+  </ul>
+</Base>
+
+<style>
+  .status {
+    margin-left: 8px;
+    padding: 1px 7px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--accent-2);
+  }
+  .code { text-decoration: none; color: var(--accent); }
+</style>

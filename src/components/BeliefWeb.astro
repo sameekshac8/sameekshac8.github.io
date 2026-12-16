@@ -1,0 +1,230 @@
+---
+// BeliefWeb.astro: the interactive web on the home page.
+// The HTML here is drawn once on the server; the <script> below then lays the
+// nodes out with a tiny physics simulation and makes them interactive.
+import { nodes, links } from '../data/web';
+---
+<figure class="web">
+  <svg id="belief-web" viewBox="-400 -260 800 520" role="img"
+       aria-label="A web of my interests and projects, linked by the ideas they share">
+    <g class="links"></g>
+    <g class="nodes"></g>
+  </svg>
+  <figcaption>
+    Everything here is connected. Drag a belief and watch the rest of the web adjust;
+    <span class="piece-key">filled</span> ones open.
+  </figcaption>
+
+  <!-- The same content as plain links, for screen readers and if JavaScript is off. -->
+  <ul class="visually-hidden">
+    {nodes.filter((n) => n.href).map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+  </ul>
+
+  <!-- Hand the data to the browser script as JSON. -->
+  <script type="application/json" id="belief-web-data" set:html={JSON.stringify({ nodes, links })} />
+</figure>
+
+<style>
+  .web { margin: 8px 0 0; }
+  svg { width: 100%; height: auto; display: block; touch-action: none; user-select: none; }
+  figcaption { text-align: center; }
+  .piece-key { color: var(--accent); font-weight: 500; }
+
+  /* :global() because these elements are created by the script, not in this file. */
+  svg :global(line) { stroke: var(--rule); stroke-width: 1.2; transition: stroke .2s, opacity .2s; }
+  svg :global(.node) { cursor: grab; }
+  svg :global(.node circle) { transition: r .2s; }
+  svg :global(.node.idea circle) { fill: var(--paper); stroke: var(--accent-2); stroke-width: 1.5; }
+  svg :global(.node.piece circle) { fill: var(--accent); }
+  svg :global(.node text) {
+    font-family: var(--font-ui); font-size: 13px; fill: var(--ink-soft);
+    paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round;
+    pointer-events: none;
+  }
+  svg :global(.node.piece text) { fill: var(--ink); font-weight: 500; font-size: 14px; }
+
+  /* Hovering a node highlights it and its neighbors; everything else fades. */
+  svg:global(.focus) :global(.node:not(.near)) { opacity: .25; }
+  svg:global(.focus) :global(line:not(.near)) { opacity: .15; }
+  svg :global(line.near) { stroke: var(--accent-2); }
+  svg :global(.node.near text) { fill: var(--ink); }
+</style>
+
+<script>
+  // ---- 1. Read the data the server put on the page ----
+  type Kind = 'idea' | 'piece';
+  interface NodeData { id: string; label: string; kind: Kind; href?: string; }
+  interface Sim extends NodeData {
+    x: number; y: number;     // position
+    vx: number; vy: number;   // velocity
+    degree: number;           // how many links it has
+    pinned: boolean;          // true while being dragged
+    el: SVGGElement;
+  }
+
+  const svg = document.getElementById('belief-web') as unknown as SVGSVGElement;
+  const raw = JSON.parse(document.getElementById('belief-web-data')!.textContent!);
+  const NS = 'http://www.w3.org/2000/svg';
+
+  // On a phone, a wide box would shrink the labels too small to read, so use a tall one.
+  // HALF_W and HALF_H are half the box's width and height, in SVG units.
+  const narrow = svg.clientWidth < 560;
+  const HALF_W = narrow ? 200 : 400, HALF_H = narrow ? 330 : 260;
+  svg.setAttribute('viewBox', `${-HALF_W} ${-HALF_H} ${HALF_W * 2} ${HALF_H * 2}`);
+
+  // ---- 2. Build simulation nodes and SVG elements ----
+  // Start everyone on a circle (not random), so the layout is the same on every visit.
+  const sims: Sim[] = raw.nodes.map((n: NodeData, i: number) => {
+    const angle = (i / raw.nodes.length) * Math.PI * 2;
+    return { ...n, x: Math.cos(angle) * HALF_W * 0.55, y: Math.sin(angle) * HALF_H * 0.6,
+             vx: 0, vy: 0, degree: 0, pinned: false, el: null as unknown as SVGGElement };
+  });
+  const byId = new Map(sims.map((s) => [s.id, s]));
+  const edges = (raw.links as [string, string][]).map(([a, b]) => {
+    const s = byId.get(a)!, t = byId.get(b)!;
+    s.degree++; t.degree++;
+    const line = document.createElementNS(NS, 'line');
+    svg.querySelector('.links')!.appendChild(line);
+    return { s, t, line };
+  });
+
+  // More connected = bigger, the same idea as "centrality" in the Java project.
+  const radius = (n: Sim) => (n.kind === 'piece' ? 9 : 5) + Math.sqrt(n.degree) * 1.6;
+
+  for (const n of sims) {
+    const g = document.createElementNS(NS, 'g');
+    g.classList.add('node', n.kind);
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('r', String(radius(n)));
+    const t = document.createElementNS(NS, 'text');
+    t.textContent = n.label;
+    t.setAttribute('y', String(-radius(n) - 6));
+    t.setAttribute('text-anchor', 'middle');
+    g.append(c, t);
+    if (n.href) { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'link'); g.setAttribute('aria-label', n.label); }
+    svg.querySelector('.nodes')!.appendChild(g);
+    n.el = g;
+  }
+
+  // ---- 3. The physics: one "tick" moves everything a little ----
+  // Three forces, like settling beliefs in the Java model:
+  //   repulsion: every pair pushes apart (so labels don't pile up)
+  //   springs:   linked nodes pull toward a resting distance
+  //   gravity:   a gentle pull toward the center
+  const REPEL = narrow ? 6500 : 9000, SPRING = 0.02, REST = narrow ? 80 : 95;
+  const GRAVITY = 0.012, DAMPING = 0.82;
+  // Roughly half a label's width, so a long label never runs off the edge.
+  const halfLabel = (n: Sim) => Math.max(20, n.label.length * 3.6);
+
+  function tick() {
+    for (let i = 0; i < sims.length; i++) {
+      const a = sims[i];
+      for (let j = i + 1; j < sims.length; j++) {
+        const b = sims[j];
+        let dx = a.x - b.x, dy = a.y - b.y;
+        let d2 = dx * dx + dy * dy;
+        if (d2 < 1) { dx = 1; dy = 0; d2 = 1; }
+        const f = REPEL / d2;
+        const d = Math.sqrt(d2);
+        const fx = (dx / d) * f, fy = (dy / d) * f;
+        a.vx += fx; a.vy += fy; b.vx -= fx; b.vy -= fy;
+      }
+    }
+    for (const { s, t } of edges) {
+      const dx = t.x - s.x, dy = t.y - s.y;
+      const d = Math.sqrt(dx * dx + dy * dy) || 1;
+      const f = (d - REST) * SPRING;
+      const fx = (dx / d) * f, fy = (dy / d) * f;
+      s.vx += fx; s.vy += fy; t.vx -= fx; t.vy -= fy;
+    }
+    let energy = 0;
+    for (const n of sims) {
+      // Pull harder along the box's short side, so the web takes the box's shape.
+      n.vx -= n.x * GRAVITY * (narrow ? 1.6 : 1); n.vy -= n.y * GRAVITY * (narrow ? 1 : 1.5);
+      n.vx *= DAMPING; n.vy *= DAMPING;                      // friction, so it comes to rest
+      if (!n.pinned) { n.x += n.vx; n.y += n.vy; }
+      const m = halfLabel(n);                                         // keep labels inside the box
+      n.x = Math.max(-HALF_W + m, Math.min(HALF_W - m, n.x));
+      n.y = Math.max(-HALF_H + 25, Math.min(HALF_H - 20, n.y));
+      energy += n.vx * n.vx + n.vy * n.vy;
+    }
+    return energy;
+  }
+
+  function draw() {
+    for (const { s, t, line } of edges) {
+      line.setAttribute('x1', s.x.toFixed(1)); line.setAttribute('y1', s.y.toFixed(1));
+      line.setAttribute('x2', t.x.toFixed(1)); line.setAttribute('y2', t.y.toFixed(1));
+    }
+    for (const n of sims) n.el.setAttribute('transform', `translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`);
+  }
+
+  // ---- 4. Run until it settles (the web "settles", like a mind) ----
+  let running = false;
+  function run() {
+    if (running) return;
+    running = true;
+    const step = () => {
+      const energy = tick();
+      draw();
+      if (energy > 0.05 || sims.some((n) => n.pinned)) requestAnimationFrame(step);
+      else running = false;
+    };
+    requestAnimationFrame(step);
+  }
+
+  // People who ask their OS for less motion get the finished layout straight away.
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (let i = 0; i < 600; i++) tick();
+    draw();
+  } else {
+    draw();
+    run();
+  }
+
+  // ---- 5. Hover: highlight a node and its neighbors ----
+  function focus(n: Sim | null) {
+    svg.classList.toggle('focus', !!n);
+    for (const m of sims) m.el.classList.remove('near');
+    for (const e of edges) e.line.classList.remove('near');
+    if (!n) return;
+    n.el.classList.add('near');
+    for (const e of edges) {
+      if (e.s === n || e.t === n) {
+        e.line.classList.add('near'); e.s.el.classList.add('near'); e.t.el.classList.add('near');
+      }
+    }
+  }
+
+  // ---- 6. Drag to pull a belief; click (without dragging) to open it ----
+  function toSvg(evt: PointerEvent) {
+    const p = new DOMPoint(evt.clientX, evt.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
+    return { x: p.x, y: p.y };
+  }
+
+  for (const n of sims) {
+    let start: { x: number; y: number } | null = null;
+    let moved = false;
+    n.el.addEventListener('pointerenter', () => focus(n));
+    n.el.addEventListener('pointerleave', () => { if (!n.pinned) focus(null); });
+    n.el.addEventListener('pointerdown', (e) => {
+      n.el.setPointerCapture(e.pointerId);
+      start = toSvg(e); moved = false; n.pinned = true; focus(n); run();
+    });
+    n.el.addEventListener('pointermove', (e) => {
+      if (!n.pinned || !start) return;
+      const p = toSvg(e);
+      if (Math.hypot(p.x - start.x, p.y - start.y) > 4) moved = true;
+      n.x = p.x; n.y = p.y;
+    });
+    n.el.addEventListener('pointerup', () => {
+      n.pinned = false; start = null; focus(null); run();
+      if (!moved && n.href) window.location.href = n.href;
+    });
+    n.el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && n.href) window.location.href = n.href;
+    });
+    n.el.addEventListener('focus', () => focus(n));
+    n.el.addEventListener('blur', () => focus(null));
+  }
+</script>

@@ -1,0 +1,91 @@
+---
+// Base.astro: the frame around every page (head, header, footer).
+// Each page passes in its own title and description as "props".
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  wide?: boolean;            // true = wider content column (the home page uses it)
+}
+
+const {
+  title,
+  description = 'Computer science and philosophy at UIUC. Simulations, writing, and the questions in between.',
+  wide = false,
+} = Astro.props;
+
+const fullTitle = title ? `${title} · Sameeksha Chandrashekar` : 'Sameeksha Chandrashekar';
+
+// Underline the menu link for the section you're in.
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/', label: 'Home' },
+  { href: '/projects/', label: 'Projects' },
+  { href: '/writing/', label: 'Writing' },
+];
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Only the Urdu and Hindi scripts need web fonts; everything else is Times New Roman. -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&family=Noto+Serif+Devanagari&display=swap" rel="stylesheet" />
+
+  <!-- Runs before the page draws, so dark mode never flashes white.
+       is:inline tells Astro to leave this script exactly where it is. -->
+  <script is:inline>
+    (function () {
+      let saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (e) {}
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', saved || (dark ? 'dark' : 'light'));
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav-links" aria-label="Main">
+      {nav.map((item) => (
+        <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+      ))}
+    </nav>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode">☾</button>
+  </header>
+
+  <main class:list={{ wide }}>
+    <slot />
+  </main>
+
+  <footer class="site-footer">
+    <span>© {new Date().getFullYear()} Sameeksha Chandrashekar</span>
+    <span>
+      <a href="https://github.com/sameekshac8">GitHub</a> ·
+      <a href="https://www.linkedin.com/in/sameeksha-chandrashekar">LinkedIn</a> ·
+      <a href="mailto:sc205@illinois.edu">Email</a>
+    </span>
+  </footer>
+
+  <script>
+    // A normal <script> in Astro is bundled and runs after the page loads.
+    const btn = document.getElementById('theme-toggle')!;
+    const root = document.documentElement;
+    const label = () => { btn.textContent = root.dataset.theme === 'dark' ? '☀' : '☾'; };
+    label();
+    btn.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      label();
+    });
+  </script>
+</body>
+</html>

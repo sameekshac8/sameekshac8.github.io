@@ -1,0 +1,120 @@
+---
+import Base from '../layouts/Base.astro';
+import BeliefWeb from '../components/BeliefWeb.astro';
+import { quote, song } from '../data/home';
+
+// Turn a normal Spotify or YouTube link into the address of its embeddable player.
+function embedFor(url?: string): { src: string; kind: 'spotify' | 'youtube'; uri?: string } | null {
+  if (!url) return null;
+  const spotify = url.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist)\/([A-Za-z0-9]+)/);
+  if (spotify) return { kind: 'spotify', uri: `spotify:${spotify[1]}:${spotify[2]}`,
+                       src: `https://open.spotify.com/embed/${spotify[1]}/${spotify[2]}?theme=0` };
+  const youtube = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/);
+  if (youtube) return { kind: 'youtube', src: `https://www.youtube-nocookie.com/embed/${youtube[1]}?autoplay=1` };
+  return null;
+}
+const player = embedFor(song?.url);
+---
+<Base wide>
+  <section class="opening">
+    <h1>I'm Sameeksha.</h1>
+
+    <blockquote class="centered">
+      <span class="quote-text">{quote.text}</span>
+      <cite>{quote.source}</cite>
+    </blockquote>
+
+    {song && (
+      <div class="song">
+        <button type="button" class="play" id="play-song" disabled={!player}
+                data-src={player?.src} data-kind={player?.kind} data-uri={player?.uri}
+                aria-label={`Play ${song.title} by ${song.artist}`}>
+          <span class="icon" aria-hidden="true">▶</span>
+          <span class="meta">listening to</span>
+          <span><em>{song.title}</em>, {song.artist}</span>
+        </button>
+        <div class="player" id="song-player"></div>
+      </div>
+    )}
+  </section>
+
+  <section class="web-section" aria-labelledby="web-title">
+    <h2 id="web-title" class="visually-hidden">My web</h2>
+    <BeliefWeb />
+  </section>
+</Base>
+
+<style>
+  /* fit-content shrinks the quote to its longest line; auto margins then center it on the page */
+  .centered { width: fit-content; margin: 48px auto 40px; text-align: center; border-left: none; padding: 0; }
+  .opening { text-align: center; }
+  .song { margin: -12px 0 8px; display: flex; flex-direction: column; align-items: center; }
+  .opening { max-width: none; }
+  .play {
+    font: inherit; color: var(--ink);
+    background: none; border: none; padding: 4px 0; cursor: pointer;
+    display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 8px; text-align: center;
+  }
+  .play:disabled { cursor: default; }
+  .play:not(:disabled):hover em { text-decoration: underline; }
+  .icon { color: var(--accent); font-size: .8em; }
+  .play .meta { white-space: nowrap; }
+  .player :global(iframe) { display: block; width: 100%; max-width: 420px; border: 0; border-radius: 12px; margin-top: 10px; }
+  .web-section { margin-top: 8px; }
+</style>
+
+<script>
+  // The player loads only when clicked: nothing from Spotify or YouTube runs before that.
+  const btn = document.getElementById('play-song') as HTMLButtonElement | null;
+  const box = document.getElementById('song-player');
+  const icon = btn?.querySelector('.icon');
+
+  // Spotify's iFrame API lets the page tell the player "play", so one click is enough.
+  type Controller = { play(): void; destroy(): void; addListener(e: string, f: () => void): void };
+  type SpotifyApi = { createController(el: HTMLElement, opts: object, cb: (c: Controller) => void): void };
+  let spotifyApi: Promise<SpotifyApi> | null = null;
+  function loadSpotify(): Promise<SpotifyApi> {
+    spotifyApi ??= new Promise((resolve) => {
+      (window as any).onSpotifyIframeApiReady = resolve;
+      const tag = document.createElement('script');
+      tag.src = 'https://open.spotify.com/embed/iframe-api/v1';
+      tag.async = true;
+      document.body.appendChild(tag);
+    });
+    return spotifyApi;
+  }
+
+  let controller: Controller | null = null;
+
+  btn?.addEventListener('click', async () => {
+    if (!box || !icon || !btn.dataset.src) return;
+
+    // Second click: stop and remove the player.
+    if (box.firstChild) {
+      controller?.destroy(); controller = null;
+      box.replaceChildren();
+      icon.textContent = '▶';
+      return;
+    }
+    icon.textContent = '■';
+
+    if (btn.dataset.kind === 'spotify' && btn.dataset.uri) {
+      const api = await loadSpotify();
+      const slot = document.createElement('div');
+      box.appendChild(slot);
+      api.createController(slot, { uri: btn.dataset.uri, width: '100%', height: 80 }, (c) => {
+        controller = c;
+        c.addListener('ready', () => c.play());
+      });
+      return;
+    }
+
+    // YouTube: autoplay=1 in the address starts it.
+    const frame = document.createElement('iframe');
+    frame.src = btn.dataset.src;
+    frame.allow = 'autoplay; encrypted-media';
+    frame.title = 'Music player';
+    frame.height = '236';
+    box.appendChild(frame);
+  });
+</script>

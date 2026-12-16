@@ -1,0 +1,69 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Web of Belief" description="A Java simulation of Quine's web of belief: 240,000 arguments with simulated minds.">
+  <p class="eyebrow"><a href="/projects/">← Projects</a></p>
+  <h1>Web of Belief</h1>
+  <p class="meta">2026 · Java, R · <a href="https://github.com/sameekshac8/web-of-belief">source code ↗</a> · in progress</p>
+
+  <p class="lede">Which is easier to change for good: someone's deepest belief, or something
+    small they barely care about? I argued with 240,000 simulated minds to find out.
+    The answer was the opposite of what I predicted.</p>
+
+  <h2>The idea</h2>
+  <p>The philosopher W. V. O. Quine argued that beliefs aren't a list. They're a web. Some
+    sit at the center, holding up many others. Some sit at the edge, barely attached. When
+    something challenges a belief, the whole web adjusts.</p>
+  <p>I built that web in Java. Every simulated mind holds a set of beliefs, each tied to
+    others by links of support or tension. Each belief is pulled toward agreeing with the
+    beliefs it's linked to, and a mind "settles" when its beliefs fit together as well as
+    they can.</p>
+
+  <h2>The experiment</h2>
+  <p>I argue with a mind by pushing on a single belief, either its most connected one
+    (the core) or its least connected one (the periphery), at eight strengths from zero
+    to sixteen. Then I take the push away, let the mind settle overnight, and record what
+    lasted.</p>
+  <p>Before looking at any results, I wrote down and committed my predictions, so I
+    couldn't quietly revise them afterwards.</p>
+
+  <figure>
+    <img src="/m2_outcomes.png" alt="Stacked bar charts of outcomes by argument strength, for arguments against the most central belief, the least central belief, and a random belief." />
+    <figcaption>Outcomes of 240,000 arguments. Each bar is 10,000 minds.</figcaption>
+  </figure>
+
+  <h2>What happened</h2>
+  <ul>
+    <li><strong>Edge beliefs give in, then snap back.</strong> During the argument, a peripheral
+      belief flips almost completely. By morning, 95% have returned to where they started:
+      the few beliefs holding them in place never changed, and they pull them home.</li>
+    <li><strong>Arguing harder stops helping.</strong> Against the periphery, every strength from
+      2 to 16 produced identical results.</li>
+    <li><strong>Core beliefs never move alone.</strong> Usually they don't budge at all. But
+      at high strength, when one gives way it brings part of the worldview with it: at
+      strength 16, 23% of minds were fully converted.</li>
+    <li><strong>No backfire.</strong> Across all 240,000 arguments, no belief moved away
+      from the argument.</li>
+  </ul>
+
+  <p>These minds have no ego, no identity and no feelings, and they still concede in the
+    room and revert by morning. Part of what we call stubbornness might just be how our
+    beliefs are wired together.</p>
+
+  <h2>What it can and can't say</h2>
+  <p>This is a model, not a study of real people. It shows what follows <em>if</em> beliefs
+    work like a web, not that they do. The next steps are to test different strategies of
+    persuasion, to see whether the results hold in bigger and messier webs, and eventually
+    to compare them with real debates.</p>
+
+  <h2>Under the hood</h2>
+  <ul>
+    <li>Webs are stored as compressed sparse rows, so a mind with 100,000 beliefs settles one
+      round in about 2 milliseconds.</li>
+    <li>Minds run in parallel across every core, and the results are identical to a
+      single-core run, bit for bit.</li>
+    <li>A deliberately slow, obviously correct version checks the fast one, alongside 33
+      automated tests and a zero-strength control that must change nothing.</li>
+    <li>Java runs the simulation; R draws the charts.</li>
+  </ul>
+</Base>

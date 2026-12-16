@@ -1,0 +1,201 @@
+/* =========================================================
+   global.css: how every page looks.
+   Change the variables in :root to restyle the whole site.
+   ========================================================= */
+
+/* ---------- 1. Design tokens ---------- */
+:root {
+  --paper: #FAEBD7;        /* background: antique white */
+  --paper-deep: #F1E0C8;   /* panels */
+  --ink: #2A2420;          /* main text */
+  --ink-soft: #6E645A;     /* dates, captions */
+  --rule: #E2D8C8;         /* thin lines */
+  --accent: #7A1F35;       /* links, highlights: burgundy */
+  --accent-2: #3E6B5A;     /* second color for the web: deep green */
+
+  --font-display: "Times New Roman", Times, serif;
+  --font-body: "Times New Roman", Times, serif;
+  --font-ui: "Times New Roman", Times, serif;
+  --font-urdu: "Noto Nastaliq Urdu", serif;
+  --font-hindi: "Noto Serif Devanagari", serif;
+
+  --measure: 660px;        /* width of the reading column */
+  --wide: 980px;           /* width of wide things, like the web */
+}
+
+/* Dark theme: script in Base.astro sets <html data-theme="dark"> */
+[data-theme="dark"] {
+  --paper: #1D1A17;
+  --paper-deep: #26221E;
+  --ink: #D8D0C3;          /* off-white, softer than pure white */
+  --ink-soft: #A89D90;
+  --rule: #3A342E;
+  --accent: #C26B7C;       /* burgundy, lightened so it reads on dark */
+  --accent-2: #8CC4AE;
+}
+
+/* ---------- 2. Base ---------- */
+* { box-sizing: border-box; }
+
+html { background: var(--paper); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  transition: background .3s, color .3s;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover { text-decoration-thickness: 2px; }
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+h1 { font-size: 1.9rem; margin: 0 0 .4em; }
+h2 { font-size: 1.25rem; margin: 2.2em 0 .6em; }
+h3 { font-size: 1.05rem; margin: 0 0 .2em; }
+
+img { max-width: 100%; height: auto; display: block; }
+
+/* ---------- 3. Header ---------- */
+.site-header {
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding: 28px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--font-ui);
+  font-size: 15px;
+}
+.site-name {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 400;
+  color: var(--ink);
+  text-decoration: none;
+  margin-right: auto;
+}
+.nav-links { display: flex; gap: 22px; margin-left: auto; }   /* push the menu to the right */
+.nav-links a { color: var(--ink-soft); text-decoration: none; }
+.nav-links a:hover,
+.nav-links a[aria-current="page"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.icon-btn {
+  font: inherit;
+  background: none;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.icon-btn:hover { background: var(--paper-deep); }
+
+/* ---------- 4. Content ---------- */
+main {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 32px 24px 80px;
+}
+main.wide { max-width: var(--wide); }
+
+.eyebrow {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 12px;
+}
+.eyebrow a { text-decoration: none; }
+.lede { font-size: 1.1rem; line-height: 1.5; }
+.muted { color: var(--ink-soft); }
+.meta {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+blockquote {
+  margin: 40px 0;
+  padding: 4px 0 4px 22px;
+  border-left: 3px solid var(--accent);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+.quote-text { white-space: pre-line; }   /* keep a poem's line breaks */
+blockquote cite {
+  display: block;
+  margin-top: 10px;
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+figure { margin: 32px 0; }
+figcaption { font-family: var(--font-ui); font-size: 14px; color: var(--ink-soft); margin-top: 8px; }
+
+/* Lists of projects and posts */
+.entry-list { list-style: none; padding: 0; margin: 0; }
+.entry { padding: 22px 0; border-bottom: 1px solid var(--rule); }
+.entry:first-child { border-top: 1px solid var(--rule); }
+.entry p { margin: 4px 0 0; }
+.tags { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--ink-soft);
+  background: var(--paper-deep);
+  border-radius: 4px;
+  padding: 2px 8px;
+}
+
+/* ---------- 5. Footer ---------- */
+.site-footer {
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding: 24px 24px 48px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  color: var(--ink-soft);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.site-footer a { color: var(--ink-soft); }
+
+/* Hidden on screen, still read by screen readers */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---------- 6. Phones ---------- */
+@media (max-width: 700px) {
+  body { font-size: 15px; }
+  h1 { font-size: 1.6rem; }
+  .site-header { flex-wrap: wrap; padding: 20px 16px; }
+  .nav-links { margin-left: 0; margin-right: auto; gap: 18px; }   /* menu left, theme button right */
+  main { padding: 24px 16px 64px; }
+  .site-footer { padding: 24px 16px 40px; }
+}

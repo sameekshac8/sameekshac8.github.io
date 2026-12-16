@@ -1,0 +1,69 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+// Drafts only appear while you're previewing locally.
+const posts = (await getCollection('writing', ({ data }) => import.meta.env.DEV || !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const kinds = [
+  { key: 'all', label: 'Everything' },
+  { key: 'essay', label: 'Essays' },
+  { key: 'poem', label: 'Poems' },
+  { key: 'shayari', label: 'Shayari' },
+  { key: 'story', label: 'Stories' },
+  { key: 'review', label: 'Reviews' },
+].filter((k) => k.key === 'all' || posts.some((p) => p.data.kind === k.key));
+
+const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+<Base title="Writing" description="Essays, poems, stories, shayari and reviews.">
+  <p class="eyebrow">Writing</p>
+  <h1>Writing</h1>
+  <p class="muted">Philosophy, poems, stories, shayari, and reviews of films, books and food.</p>
+
+  {posts.length === 0 ? (
+    <p>The first pieces are on their way.</p>
+  ) : (
+    <>
+      {kinds.length > 2 && (
+        <div class="filters" role="group" aria-label="Filter by kind">
+          {kinds.map((k, i) => (
+            <button type="button" data-kind={k.key} aria-pressed={i === 0 ? 'true' : 'false'}>{k.label}</button>
+          ))}
+        </div>
+      )}
+      <ul class="entry-list">
+        {posts.map((p) => (
+          <li class="entry" data-kind={p.data.kind}>
+            <div class="meta">{fmt(p.data.date)} · {p.data.kind}{p.data.draft && ' · draft'}</div>
+            <h3><a href={`/writing/${p.id}/`}>{p.data.title}</a></h3>
+            {p.data.summary && <p>{p.data.summary}</p>}
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+</Base>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+  .filters button {
+    font-family: var(--font-ui); font-size: 14px;
+    background: none; color: var(--ink-soft);
+    border: 1px solid var(--rule); border-radius: 999px;
+    padding: 4px 12px; cursor: pointer;
+  }
+  .filters button[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+</style>
+
+<script>
+  // Show only the entries of the chosen kind.
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filters button');
+  const entries = document.querySelectorAll<HTMLElement>('.entry[data-kind]');
+  buttons.forEach((btn) => btn.addEventListener('click', () => {
+    const kind = btn.dataset.kind;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    entries.forEach((e) => { e.hidden = kind !== 'all' && e.dataset.kind !== kind; });
+  }));
+</script>
