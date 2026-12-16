@@ -15,11 +15,10 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    title: 'Web of Belief',
+    title: 'web of belief',
     year: '2026',
     context: 'Personal research',
-    summary:
-      "A Java simulation of Quine's idea that beliefs form a web. I argued with 240,000 simulated minds to see which beliefs change, which snap back, and why.",
+    summary: 'a java simulation based on Quine\'s idea that beliefs exist in the form of a "web".',
     tags: ['Java', 'R', 'Simulation', 'Philosophy'],
     href: '/projects/web-of-belief/',
     code: 'https://github.com/sameekshac8/web-of-belief',
@@ -32,6 +31,7 @@ export const projects: Project[] = [
     summary: 'Do recommendation algorithms make everyone’s taste in film the same? A simulation, designed and next in line.',
     tags: ['Simulation', 'Recommender systems', 'Film'],
     status: 'designing',
+    draft: true,
   },
   {
     title: 'HDF Group client project',
@@ -40,12 +40,14 @@ export const projects: Project[] = [
     // EDIT ME: one sentence on what you built and what came of it
     summary: 'Engineering work on an agentic AI project for The HDF Group, a REVAMP client.',
     tags: ['AI agents', 'Client work'],
+    draft: true,
   },
   {
-    title: 'Roost',
+    title: 'roost',
     year: '2026',
     context: 'Personal',
-    summary: 'A one-stop solution for all things student housing in Champaign-Urbana.',
+    href: 'https://roost.roost-cu.workers.dev',
+    summary: 'one stop solution for all things student housing in chambana',
     tags: ['Web app', 'Student housing'],
   },
   {
@@ -55,5 +57,6 @@ export const projects: Project[] = [
     summary: 'Built with Astro and TypeScript. The web on the home page is laid out by a small physics simulation written from scratch.',
     tags: ['Astro', 'TypeScript', 'SVG'],
     href: '/',
+    draft: true,
   },
 ];

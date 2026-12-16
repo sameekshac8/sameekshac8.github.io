@@ -39,7 +39,7 @@ draft: true            # remove when it's ready to go live
 The text, in Markdown.
 ```
 
-For shayari, see `example-shayari.md`: verses go in the `verses` list, in Urdu,
+For shayari, run `npm run new -- "Title" shayari`: verses go in the `verses` list, in Urdu,
 Devanagari, transliteration and translation (any you like).
 
 Drafts show while you run `npm run dev` and never on the live site.

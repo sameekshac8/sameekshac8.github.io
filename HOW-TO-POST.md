@@ -13,7 +13,7 @@ Good for posting from anywhere, even your phone.
 2. Open the folders **src → content → writing**.
 3. Click **Add file → Create new file**.
 4. Name it, ending in `.md`, e.g. `the-weight-of-rain.md`. The name becomes the web
-   address: `sameekshac8.github.io/writing/the-weight-of-rain/`. Lowercase, dashes, no spaces.
+   address: `sameekshac8.github.io/blog/the-weight-of-rain/`. Lowercase, dashes, no spaces.
 5. Paste this at the top and fill it in:
 
    ```markdown
@@ -92,7 +92,7 @@ Poems and shayari keep every line break exactly as you type it.
 
 ## Shayari
 
-Run `npm run new -- "Title" shayari`, or copy `example-shayari.md`. Each verse can have
+Run `npm run new -- "Title" shayari` to start one. Each verse can have
 any of these four, and only the ones you fill in will show:
 
 ```yaml

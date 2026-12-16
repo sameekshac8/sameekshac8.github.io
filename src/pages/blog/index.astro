@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+// Newest first. Drafts only appear while you're previewing locally.
+const posts = (await getCollection('writing', ({ data }) => import.meta.env.DEV || !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+// e.g. "Dec 16, 2026". timeZone UTC so the date never shifts by a day.
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+---
+<Base title="Blog" description="Essays, poems, stories, shayari and reviews.">
+  <h1 class="visually-hidden">Blog</h1>
+  <img class="banner" src="/school-of-athens.jpg" width="736" height="413"
+       alt="Raphael, The School of Athens: philosophers gathered beneath a great arched hall" />
+  <p class="tagline">introspection, thought, notes</p>
+
+  <ul class="posts">
+    {posts.map((p) => (
+      <li>
+        <span class="meta when">{fmt(p.data.date)}</span>
+        <div>
+          <h3>
+            <a href={`/blog/${p.id}/`}>{p.data.title}</a>
+            {p.data.draft && <span class="meta"> · draft</span>}
+          </h3>
+          {p.data.summary && <p>{p.data.summary}</p>}
+        </div>
+      </li>
+    ))}
+  </ul>
+</Base>
+
+<style>
+  .banner { width: 100%; border-radius: 4px; margin: 0 0 20px; }
+  .tagline { text-align: center; margin: 0 0 8px; }
+  .posts { list-style: none; padding: 0; margin: 32px 0 0; }
+  /* Two columns, like the projects page: the date on the left, the post beside it. */
+  .posts li { display: grid; grid-template-columns: 96px 1fr; gap: 16px; margin-bottom: 28px; }
+  .when { padding-top: 3px; }
+  .posts p { margin: 2px 0 0; }
+</style>

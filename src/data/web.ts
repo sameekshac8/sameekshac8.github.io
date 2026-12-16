@@ -30,7 +30,7 @@ export const nodes: WebNode[] = [
   // pieces
   { id: 'wob', label: 'Web of Belief', kind: 'piece', href: '/projects/web-of-belief/' },
   { id: 'mono', label: 'Monoculture', kind: 'piece', href: '/projects/' },
-  { id: 'writing', label: 'Writing', kind: 'piece', href: '/writing/' },
+  { id: 'writing', label: 'Writing', kind: 'piece', href: '/blog/' },
   { id: 'projects', label: 'Projects', kind: 'piece', href: '/projects/' },
 ];
 

@@ -6,26 +6,19 @@ const live = projects.filter((p) => !p.draft);
 const isOutside = (href: string) => href.startsWith('http');
 ---
 <Base title="Projects" description="Things I've built and am building.">
-  <p class="eyebrow">Projects</p>
-  <h1>Things I've built</h1>
-  <p class="muted">A running list. Newest first.</p>
+  <h1 class="visually-hidden">Projects</h1>
 
-  <ul class="entry-list">
+  <ul class="projects">
     {live.map((p) => (
-      <li class="entry">
-        <div class="meta">
-          {p.year} · {p.context}
-          {p.status && <span class="status">{p.status}</span>}
-        </div>
-        <h3>
-          {p.href
-            ? <a href={p.href} rel={isOutside(p.href) ? 'noopener' : undefined}>{p.title}</a>
-            : p.title}
-        </h3>
-        <p>{p.summary}</p>
-        <div class="tags">
-          {p.tags.map((t) => <span class="tag">{t}</span>)}
-          {p.code && <a class="tag code" href={p.code}>source code ↗</a>}
+      <li>
+        <span class="meta when">{p.year}</span>
+        <div>
+          <h3>
+            {p.href
+              ? <a href={p.href} rel={isOutside(p.href) ? 'noopener' : undefined}>{p.title}</a>
+              : p.title}
+          </h3>
+          <p>{p.summary}</p>
         </div>
       </li>
     ))}
@@ -33,12 +26,9 @@ const isOutside = (href: string) => href.startsWith('http');
 </Base>
 
 <style>
-  .status {
-    margin-left: 8px;
-    padding: 1px 7px;
-    border: 1px solid var(--rule);
-    border-radius: 999px;
-    color: var(--accent-2);
-  }
-  .code { text-decoration: none; color: var(--accent); }
+  .projects { list-style: none; padding: 0; margin: 32px 0 0; }
+  /* Two columns: the date on the left, the name and description beside it. */
+  .projects li { display: grid; grid-template-columns: 56px 1fr; gap: 16px; margin-bottom: 28px; }
+  .when { padding-top: 3px; }
+  .projects p { margin: 2px 0 0; }
 </style>
