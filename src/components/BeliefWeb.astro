@@ -2,22 +2,22 @@
 // BeliefWeb.astro: the interactive web on the home page.
 // The HTML here is drawn once on the server; the <script> below then lays the
 // nodes out with a tiny physics simulation and makes them interactive.
-import { nodes, links } from '../data/web';
+import { buildWeb } from '../data/web';
+const { nodes, links } = await buildWeb();
 ---
 <figure class="web">
   <svg id="belief-web" viewBox="-400 -260 800 520" role="img"
-       aria-label="A web of my interests and projects, linked by the ideas they share">
+       aria-label="A web of everything I've made lately: projects, writing, poems and rabbit holes">
     <g class="links"></g>
     <g class="nodes"></g>
   </svg>
   <figcaption>
-    Everything here is connected. Drag a belief and watch the rest of the web adjust;
-    <span class="piece-key">filled</span> ones open.
+    What's on my mind lately. Drag a node and watch the web adjust; click one to open it.
   </figcaption>
 
   <!-- The same content as plain links, for screen readers and if JavaScript is off. -->
   <ul class="visually-hidden">
-    {nodes.filter((n) => n.href).map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+    {nodes.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
   </ul>
 
   <!-- Hand the data to the browser script as JSON. -->
@@ -28,20 +28,20 @@ import { nodes, links } from '../data/web';
   .web { margin: 8px 0 0; }
   svg { width: 100%; height: auto; display: block; touch-action: none; user-select: none; }
   figcaption { text-align: center; }
-  .piece-key { color: var(--accent); font-weight: 500; }
 
   /* :global() because these elements are created by the script, not in this file. */
   svg :global(line) { stroke: var(--rule); stroke-width: 1.2; transition: stroke .2s, opacity .2s; }
-  svg :global(.node) { cursor: grab; }
   svg :global(.node circle) { transition: r .2s; }
-  svg :global(.node.idea circle) { fill: var(--paper); stroke: var(--accent-2); stroke-width: 1.5; }
+  svg :global(.node) { cursor: pointer; }
+  /* The old look: sections are hollow green rings, things I've made are solid burgundy. */
+  svg :global(.node.section circle) { fill: var(--paper); stroke: var(--accent-2); stroke-width: 1.5; }
   svg :global(.node.piece circle) { fill: var(--accent); }
   svg :global(.node text) {
     font-family: var(--font-ui); font-size: 13px; fill: var(--ink-soft);
     paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round;
     pointer-events: none;
   }
-  svg :global(.node.piece text) { fill: var(--ink); font-weight: 500; font-size: 14px; }
+  svg :global(.node.piece text) { fill: var(--ink); font-size: 14px; }
 
   /* Hovering a node highlights it and its neighbors; everything else fades. */
   svg:global(.focus) :global(.node:not(.near)) { opacity: .25; }
@@ -52,8 +52,8 @@ import { nodes, links } from '../data/web';
 
 <script>
   // ---- 1. Read the data the server put on the page ----
-  type Kind = 'idea' | 'piece';
-  interface NodeData { id: string; label: string; kind: Kind; href?: string; }
+  type Kind = 'section' | 'piece';
+  interface NodeData { id: string; label: string; kind: Kind; href: string; }
   interface Sim extends NodeData {
     x: number; y: number;     // position
     vx: number; vy: number;   // velocity
@@ -101,7 +101,7 @@ import { nodes, links } from '../data/web';
     t.setAttribute('y', String(-radius(n) - 6));
     t.setAttribute('text-anchor', 'middle');
     g.append(c, t);
-    if (n.href) { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'link'); g.setAttribute('aria-label', n.label); }
+    g.setAttribute('tabindex', '0'); g.setAttribute('role', 'link'); g.setAttribute('aria-label', n.label);
     svg.querySelector('.nodes')!.appendChild(g);
     n.el = g;
   }
@@ -196,7 +196,7 @@ import { nodes, links } from '../data/web';
     }
   }
 
-  // ---- 6. Drag to pull a belief; click (without dragging) to open it ----
+  // ---- 6. Drag to pull a node; click (without dragging) to open it ----
   function toSvg(evt: PointerEvent) {
     const p = new DOMPoint(evt.clientX, evt.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
     return { x: p.x, y: p.y };
@@ -219,10 +219,10 @@ import { nodes, links } from '../data/web';
     });
     n.el.addEventListener('pointerup', () => {
       n.pinned = false; start = null; focus(null); run();
-      if (!moved && n.href) window.location.href = n.href;
+      if (!moved) window.location.href = n.href;
     });
     n.el.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && n.href) window.location.href = n.href;
+      if (e.key === 'Enter') window.location.href = n.href;
     });
     n.el.addEventListener('focus', () => focus(n));
     n.el.addEventListener('blur', () => focus(null));

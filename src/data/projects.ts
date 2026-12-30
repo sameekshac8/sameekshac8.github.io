@@ -23,6 +23,7 @@ export const projects: Project[] = [
     href: '/projects/web-of-belief/',
     code: 'https://github.com/sameekshac8/web-of-belief',
     status: 'in progress',
+    draft: true,            // to bring it back: delete this line and rename src/pages/projects/_web-of-belief.astro without the _
   },
   {
     title: 'Monoculture',

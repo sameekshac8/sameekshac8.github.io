@@ -1,9 +1,13 @@
 # Every push to main builds the site and publishes it to GitHub Pages.
+# It also rebuilds every Monday, so the home page web drops pieces older than
+# RECENT_MONTHS even in weeks you don't post.
 name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '0 14 * * 1'    # Mondays, 14:00 UTC (8 or 9am in Illinois)
   workflow_dispatch:        # also lets you run it by hand from the Actions tab
 
 permissions:

@@ -1,0 +1,25 @@
+---
+// Shayari verses, each in up to four forms: Urdu, Hindi, transliteration, translation.
+interface Props {
+  verses?: { urdu?: string; hindi?: string; roman?: string; english?: string }[];
+}
+const { verses = [] } = Astro.props;
+---
+{verses.map((v) => (
+  <div class="verse">
+    {v.urdu && <p class="urdu" lang="ur" dir="rtl">{v.urdu}</p>}
+    {v.hindi && <p class="hindi" lang="hi">{v.hindi}</p>}
+    {v.roman && <p class="roman">{v.roman}</p>}
+    {v.english && <p class="english">{v.english}</p>}
+  </div>
+))}
+
+<style>
+  .verse { margin: 32px 0; padding: 20px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .verse p { white-space: pre-line; margin: 0 0 14px; }
+  .verse p:last-child { margin-bottom: 0; }
+  .urdu { font-family: var(--font-urdu); font-size: 1.35rem; line-height: 2.4; text-align: right; }
+  .hindi { font-family: var(--font-hindi); font-size: 1.2rem; line-height: 1.8; }
+  .roman { font-style: italic; color: var(--ink-soft); }
+  .english { font-family: var(--font-display); }
+</style>

@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+import { fmt, visible } from '../../lib/dates';
+
+// Newest first, with undated notes after the dated ones. Every note is shown in full right here: the lines, who wrote them,
+// then what I think. Nothing opens into a separate page.
+const notes = await Promise.all(
+  (await getCollection('marginalia', visible))
+    .sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0))
+    .map(async (n) => ({ ...n, Content: (await render(n)).Content })),
+);
+---
+<Base title="Marginalia" description="Lines worth keeping, and what I made of them.">
+  <h1 class="visually-hidden">Marginalia</h1>
+  <p class="tagline">notes and critique from the margins</p>
+
+  {notes.length > 0 && (
+    <section class="notes">
+      <h2 class="visually-hidden">Notes</h2>
+      {notes.map(({ id, data, Content }) => (
+        <article class="note" id={id}>
+          {(data.date || data.draft) && (
+            <p class="meta when">{[data.date && fmt(data.date), data.draft && 'draft'].filter(Boolean).join(' · ')}</p>
+          )}
+          <p class="excerpt">“{data.excerpt.trim()}”</p>
+          <p class="credit meta">
+            — {data.author}{data.title && <> in {data.link
+              ? <a href={data.link}>“{data.title}”</a>
+              : <span class="work">“{data.title}”</span>}</>}
+          </p>
+          <div class="thoughts"><Content /></div>
+        </article>
+      ))}
+    </section>
+  )}
+
+  {notes.length === 0 && <p class="empty">Notes in the margins, coming soon.</p>}
+</Base>
+
+<style>
+  .tagline { margin-bottom: 32px; }
+  .note { padding: 36px 0; border-top: 1px solid var(--rule); scroll-margin-top: 24px; }
+  .note:first-of-type { border-top: none; padding-top: 8px; }
+  .when { margin: 0 0 14px; }
+  .excerpt { margin: 0; white-space: pre-line; }          /* poems keep their line breaks */
+  .credit { text-align: right; margin: 8px 0 22px; }
+  .credit a, .work { color: var(--accent); }
+  /* My thoughts sit behind a thin burgundy line, set in from the quote. */
+  .thoughts { margin-left: 24px; padding-left: 18px; border-left: 1px solid var(--accent); }
+  .thoughts:empty { display: none; }                      /* a quote with no thoughts yet */
+  .thoughts :global(p) { margin: 0 0 1em; }
+  .thoughts :global(p:last-child) { margin-bottom: 0; }
+  @media (max-width: 700px) { .thoughts { margin-left: 8px; padding-left: 14px; } }
+</style>

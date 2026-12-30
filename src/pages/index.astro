@@ -20,7 +20,7 @@ const player = embedFor(song?.url);
     <h1>I'm Sameeksha.</h1>
 
     <blockquote class="centered">
-      <span class="quote-text">{quote.text}</span>
+      <span class="quote-text">“{quote.text}”</span>
       <cite>{quote.source}</cite>
     </blockquote>
 
@@ -47,6 +47,7 @@ const player = embedFor(song?.url);
 <style>
   /* fit-content shrinks the quote to its longest line; auto margins then center it on the page */
   .centered { width: fit-content; margin: 48px auto 40px; text-align: center; border-left: none; padding: 0; }
+  .centered .quote-text { color: var(--accent); }   /* the quote in burgundy, its credit stays grey */
   .opening { text-align: center; }
   .song { margin: -12px 0 8px; display: flex; flex-direction: column; align-items: center; }
   .opening { max-width: none; }

@@ -2,9 +2,9 @@
 // Set `song` to null to hide it.
 
 export const quote = {
-  // \n is a line break
-  text: 'And how can man die better\nThan facing fearful odds,\nFor the ashes of his fathers,\nAnd the temples of his Gods?',
-  source: 'Thomas Babington Macaulay, “Horatius”',
+  // \n is a line break. No quotation marks needed: the page adds them.
+  text: 'The woods are lovely, dark and deep,\nBut I have promises to keep,\nAnd miles to go before I sleep,\nAnd miles to go before I sleep.',
+  source: 'Robert Frost, “Stopping by Woods on a Snowy Evening”',
 };
 
 export interface Song {
@@ -15,8 +15,8 @@ export interface Song {
 }
 
 export const song: Song | null = {
-  title: 'Champagne Coast (piano)',
-  artist: 'Valentino Coleman',
-  url: 'https://open.spotify.com/track/1Ysj4X2y81kk74q0OMU98Q',
+  title: 'Secondhand',
+  artist: 'Don Toliver ft. Rema',
+  url: 'https://open.spotify.com/track/4Z5KKoBGxpJo8YbDcGQXd5',
 };
 
